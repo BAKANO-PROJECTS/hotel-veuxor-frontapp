@@ -1,0 +1,176 @@
+// Estilos de BookingStepDetails.vue (aparte para que el SFC no pase de 300 líneas).
+.details {
+  @include flex(column, stretch, flex-start, 1.5rem);
+
+  &__fields {
+    @include flex(row, stretch, flex-start, 0.85rem);
+    flex-wrap: wrap;
+
+    > * {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+  }
+
+  // Nombre y teléfono comparten fila desde tablet.
+  &__half {
+    @include from('md') {
+      flex-basis: calc(50% - 0.45rem);
+    }
+  }
+
+  &__note {
+    @include flex(row, baseline, flex-start, 0.5rem);
+    font-size: $text-sm;
+    color: $ink-soft;
+
+    i {
+      color: #25d366;
+    }
+  }
+}
+
+// Resumen tipo ticket: borde punteado entre cabecera y filas.
+.ticket {
+  border-radius: $radius-md;
+  background: $night;
+  color: $on-night;
+  overflow: hidden;
+
+  &__head {
+    @include flex(row, center, flex-start, 0.9rem);
+    padding: 1rem 1.15rem;
+    border-bottom: 1px dashed $night-line;
+
+    > i {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: rgba($accent-light, 0.14);
+      color: $accent-light;
+      @include flex(row, center, center);
+      flex-shrink: 0;
+    }
+
+    small {
+      display: block;
+      font-size: $text-xs;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: $on-night-soft;
+    }
+
+    strong {
+      font-family: $font-display;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.1;
+    }
+  }
+
+  &__rows {
+    padding: 0.35rem 1.15rem 0.5rem;
+  }
+
+  &__row {
+    @include flex(row, center, flex-start, 0.75rem);
+    padding-block: 0.6rem;
+
+    & + & {
+      border-top: 1px solid $night-line;
+    }
+
+    dt {
+      flex: 0 0 5.5rem;
+      font-size: $text-xs;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: $on-night-soft;
+    }
+
+    dd {
+      flex: 1;
+      min-width: 0;
+      font-size: $text-sm;
+      font-weight: 600;
+
+      &::first-letter {
+        text-transform: uppercase;
+      }
+    }
+  }
+
+  &__edit {
+    flex-shrink: 0;
+    padding: 0.4rem 0.8rem;
+    border-radius: $radius-pill;
+    font-size: $text-xs;
+    font-weight: 700;
+    color: $accent-light;
+    transition: background-color 0.25s ease;
+
+    &:hover {
+      background: rgba($accent-light, 0.12);
+    }
+  }
+}
+
+.extras {
+  border: none;
+  min-width: 0;
+
+  &__label {
+    margin-bottom: 0.75rem;
+    font-size: $text-sm;
+    font-weight: 600;
+    color: $ink-soft;
+  }
+
+  &__list {
+    @include flex(row, center, flex-start, 0.5rem);
+    flex-wrap: wrap;
+  }
+
+  &__chip {
+    @include flex(row, center, center, 0.5rem);
+    padding: 0.6rem 1rem;
+    border: 1px solid $line;
+    border-radius: $radius-pill;
+    background: $surface;
+    font-size: $text-sm;
+    font-weight: 600;
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+
+    i {
+      font-size: 0.7rem;
+      transition: rotate 0.4s $ease;
+    }
+
+    &:hover {
+      border-color: rgba($ink, 0.4);
+    }
+
+    // Elegido: se llena y el + gira hasta ser una ×.
+    &[aria-pressed='true'] {
+      background: $ink;
+      border-color: $ink;
+      color: $surface;
+
+      i {
+        rotate: 45deg;
+        color: $accent-light;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:active {
+        scale: 0.96;
+      }
+    }
+  }
+}
