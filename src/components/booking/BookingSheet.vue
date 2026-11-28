@@ -6,8 +6,9 @@ import { useTopLayer } from '@/composables/useTopLayer'
 import BookingStepWhen from './BookingStepWhen.vue'
 import BookingStepWho from './BookingStepWho.vue'
 import BookingStepDetails from './BookingStepDetails.vue'
+import BookingSheetHead from './BookingSheetHead.vue'
 
-const { abierto, paso, faltantes, enviar } = useBooking()
+const { abierto, paso, faltantes, resumenCorto, enviar } = useBooking()
 const dialog = ref<HTMLDialogElement | null>(null)
 const body = ref<HTMLElement | null>(null)
 const dir = ref<'next' | 'prev'>('next')
@@ -48,33 +49,20 @@ function continuar() {
 
 <template>
   <dialog ref="dialog" class="sheet" aria-labelledby="sheet-title">
-    <header class="sheet__head">
-      <div>
-        <h1 id="sheet-title" class="sheet__title">{{ site.booking.title }}</h1>
-        <ol class="sheet__steps" aria-label="Pasos">
-          <li
-            v-for="(s, i) in site.booking.steps"
-            :key="s"
-            :class="{ 'is-done': i < paso, 'is-current': i === paso }"
-            :aria-current="i === paso ? 'step' : undefined"
-          >
-            <span>{{ i + 1 }}</span> {{ s }}
-          </li>
-        </ol>
-      </div>
-      <button type="button" class="sheet__close" aria-label="Cerrar" @click="abierto = false">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </header>
+    <BookingSheetHead :paso="paso" @go="ir" @close="abierto = false" />
 
     <div ref="body" class="sheet__body">
       <Transition :name="`slide-${dir}`" mode="out-in">
-        <component :is="steps[paso]" :key="paso" />
+        <component :is="steps[paso]" :key="paso" @go="ir" />
       </Transition>
     </div>
 
     <footer class="sheet__foot">
-      <p class="sheet__aviso" role="status">{{ aviso }}</p>
+      <!-- Siempre dice algo: lo elegido hasta ahora, o qué falta para seguir. -->
+      <p class="sheet__status" :class="{ 'is-error': aviso }" role="status">
+        <i v-if="aviso" class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        <span>{{ aviso || resumenCorto }}</span>
+      </p>
       <div class="sheet__actions">
         <button v-if="paso > 0" type="button" class="btn btn--ghost" @click="ir(paso - 1)">
           <i class="fa-solid fa-arrow-left-long"></i> Atrás
@@ -164,83 +152,12 @@ function continuar() {
     }
   }
 
-  &__head {
-    @include flex(row, flex-start, space-between, 1rem);
-    padding: 1.25rem 1.25rem 1rem;
-    border-bottom: 1px solid $line;
-
-    @include from('md') {
-      padding: 1.6rem 2rem 1.2rem;
-    }
-  }
-
-  &__title {
-    @include display($display-sm, 500);
-  }
-
-  &__steps {
-    list-style: none;
-    @include flex(row, center, flex-start, 0.7rem);
-    margin-top: 0.55rem;
-    font-size: $text-xs;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: $ink-muted;
-
-    li {
-      @include flex(row, center, flex-start, 0.4rem);
-      white-space: nowrap;
-      transition: color 0.3s ease;
-    }
-
-    span {
-      width: 1.35rem;
-      height: 1.35rem;
-      border-radius: 50%;
-      border: 1px solid currentColor;
-      @include flex(row, center, center);
-      font-size: 0.62rem;
-      transition:
-        background-color 0.3s ease,
-        color 0.3s ease;
-    }
-
-    .is-current,
-    .is-done {
-      color: $ink;
-    }
-
-    .is-done span {
-      background: $ink;
-      color: $paper;
-    }
-  }
-
-  &__close {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    border: 1px solid $line;
-    @include flex(row, center, center);
-    flex-shrink: 0;
-    transition:
-      background-color 0.25s ease,
-      rotate 0.4s $ease;
-
-    &:hover {
-      background: $sand;
-
-      @media (prefers-reduced-motion: no-preference) {
-        rotate: 90deg;
-      }
-    }
-  }
-
   &__body {
     flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
+    // Lo que sigue abajo se desvanece en vez de cortarse en seco contra el pie.
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
     padding: 1.5rem 1.25rem 2rem;
 
     @include from('md') {
@@ -249,25 +166,40 @@ function continuar() {
   }
 
   &__foot {
-    padding: 0.75rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom));
+    @include flex(column, stretch, flex-start, 0.7rem);
+    padding: 0.85rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom));
     border-top: 1px solid $line;
-    background: $surface;
 
     @include from('md') {
-      padding: 1rem 2rem 1.25rem;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 1rem 2rem;
     }
   }
 
-  &__aviso {
-    min-height: 1.3em;
+  &__status {
+    flex: 1;
+    min-width: 0;
+    @include flex(row, baseline, flex-start, 0.45rem);
     font-size: $text-sm;
     font-weight: 600;
-    color: $danger;
-    margin-bottom: 0.4rem;
+    color: $ink-soft;
+    transition: color 0.25s ease;
+
+    span::first-letter {
+      text-transform: uppercase;
+    }
+
+    &.is-error {
+      color: $danger;
+    }
   }
 
   &__actions {
     @include flex(row, center, flex-end, 0.6rem);
+    flex-shrink: 0;
   }
 
   &__next {
