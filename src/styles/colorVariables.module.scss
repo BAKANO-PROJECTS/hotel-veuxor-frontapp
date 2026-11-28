@@ -1,30 +1,38 @@
-// Paleta de Veuxor Executive Hotel. Semántica primero: los componentes hablan de tinta,
-// papel y acento, no de "rosa" o "gris 700".
+// Paleta de Veuxor Executive Hotel: noche y latón, sacada del logo (blanco sobre negro)
+// y de la terraza (luz cálida de velas sobre la ciudad). Semántica primero.
 @use 'sass:color';
 
-// Acento de marca
-$accent: #b8925a;
-$accent-deep: color.adjust($accent, $lightness: -12%);
-$accent-soft: color.mix($accent, #ffffff, 14%);
+// Acento: latón. En fondos oscuros se usa la versión clara para que tenga contraste.
+$accent: #a9834e;
+$accent-light: #d6b98a;
+$accent-deep: #7d5f34;
+$accent-soft: color.mix($accent, #ffffff, 16%);
 
-// Superficies
-$paper: #fdfcfa; // fondo base
-$surface: #ffffff; // superficies elevadas
-$sand: #f1ece6; // bloques suaves
-$line: #e7e1d9; // bordes
+// Superficies claras
+$paper: #f7f3ed; // marfil, fondo base
+$surface: #fffdf9; // superficies elevadas
+$sand: #ede6db; // bloques suaves
+$line: #e0d6c7; // bordes
+
+// Superficies oscuras
+$night: #0e0d0c; // secciones oscuras y menú
+$night-soft: #1a1816; // tarjetas sobre oscuro
+$night-line: rgba(#f7f3ed, 0.14);
 
 // Texto
-$ink: #191423; // texto principal
-$ink-soft: #4a4552; // texto secundario
-$ink-muted: #8a8590; // terciario / labels
+$ink: #171512; // texto principal
+$ink-soft: #4b463f; // secundario
+$ink-muted: #7a7368; // labels (cumple 4.5:1 sobre $paper)
+$on-night: #f3eee6;
+$on-night-soft: rgba(#f3eee6, 0.72);
 
-$overlay: rgba(#100c14, 0.55);
+$overlay: rgba(#0e0d0c, 0.55);
 
 // Estados
-$success: #3bb77e;
-$warning: #d9a441;
-$info: #6a8caf;
-$danger: #c2554f;
+$success: #3f8f64;
+$warning: #c8963e;
+$info: #5f7f9e;
+$danger: #b4483f;
 $success-bg: rgba($success, 0.12);
 $warning-bg: rgba($warning, 0.12);
 $info-bg: rgba($info, 0.12);
@@ -38,7 +46,11 @@ $white: $surface;
 $text-light: $surface;
 $text-secondary: $ink-soft;
 
-// Sombras — suaves, nada de "card de dashboard"
-$shadow-sm: 0 1px 2px rgba($ink, 0.04), 0 4px 12px rgba($ink, 0.04);
-$shadow-md: 0 2px 6px rgba($ink, 0.05), 0 18px 40px rgba($ink, 0.08);
-$shadow-lg: 0 30px 70px rgba($ink, 0.14);
+// Sombras suaves y cálidas
+$shadow-sm:
+  0 1px 2px rgba($ink, 0.05),
+  0 4px 12px rgba($ink, 0.05);
+$shadow-md:
+  0 2px 6px rgba($ink, 0.06),
+  0 18px 40px rgba($ink, 0.1);
+$shadow-lg: 0 30px 80px rgba($ink, 0.22);
