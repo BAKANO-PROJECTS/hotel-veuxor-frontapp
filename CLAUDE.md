@@ -55,7 +55,9 @@ En componentes: `$ink`, `$accent`, `@include from('md')`, `@include container` �
   Hoy la solicitud sale por WhatsApp; cuando exista el backapp con PayPhone, `enviar()` pasa al API.
 - **Sin controles nativos de fecha ni select** — calendario (`BaseCalendar` + `useCalendar`),
   contador (`BaseStepper`) y opciones (`ChoiceGroup`) son propios. La lógica de fechas vive en
-  `utils/dates.ts` y se chequea con `node scripts/check-dates.ts`.
+  `utils/dates.ts` y se chequea con `node scripts/check-dates.ts`; el formato y la validación
+  de teléfono (`utils/format.ts`) con `node scripts/check-format.ts`. Los campos de texto usan
+  `FloatField` (etiqueta flotante, check en vivo, error recién al salir del campo).
 - **Diálogos** — `useTopLayer.ts` abre/cierra un `<dialog>` con salida animada (con fallback
   para Safari/Firefox, que no animan la salida del top layer).
 - **Fotos** — `public/img/<nombre>-800.webp` y `-1600.webp`, pintadas con `AppImage`.
