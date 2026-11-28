@@ -171,9 +171,10 @@ const { view, focused, hover, dir, months, canPrev, isDisabled, move, state, cho
 
   &__day {
     position: relative;
+    // Alto fijo: con aspect-ratio las filas crecían con el ancho y en desktop
+    // el calendario no entraba en la hoja.
     width: 100%;
-    aspect-ratio: 1;
-    max-height: 3rem;
+    height: 2.75rem;
     font-size: 0.92rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
@@ -186,7 +187,11 @@ const { view, focused, hover, dir, months, canPrev, isDisabled, move, state, cho
     &::before {
       content: '';
       position: absolute;
-      inset: 2px;
+      top: 0;
+      left: 50%;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-left: -1.375rem;
       border-radius: 50%;
       background: $ink;
       opacity: 0;
@@ -240,10 +245,24 @@ const { view, focused, hover, dir, months, canPrev, isDisabled, move, state, cho
       background: linear-gradient(90deg, $accent-soft 50%, transparent 50%);
     }
 
+    // El foco se dibuja en el círculo, no en la celda (que es más ancha que alta).
     &:focus-visible {
-      outline: 2px solid $accent;
-      outline-offset: -2px;
-      border-radius: 50%;
+      outline: none;
+
+      &::before {
+        opacity: 1;
+        scale: 1;
+        background: transparent;
+        box-shadow: inset 0 0 0 2px $accent;
+      }
+    }
+
+    &.is-start:focus-visible::before,
+    &.is-end:focus-visible::before {
+      background: $ink;
+      box-shadow:
+        0 0 0 2px $paper,
+        0 0 0 4px $accent;
     }
   }
 }
