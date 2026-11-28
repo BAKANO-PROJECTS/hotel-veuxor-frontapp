@@ -183,6 +183,38 @@ label {
     color: $surface;
   }
 
+  // Sobre fotos o fondos oscuros
+  &--light {
+    background: $on-night;
+    color: $ink;
+
+    &:hover {
+      background: $accent-light;
+      transform: translateY(-1px);
+    }
+  }
+
+  &--outline-light {
+    border: 1px solid rgba($on-night, 0.5);
+    color: $on-night;
+
+    &:hover {
+      background: rgba($on-night, 0.12);
+      border-color: $on-night;
+    }
+  }
+
+  &--lg {
+    padding: 1.05rem 2.2rem;
+    font-size: 0.9rem;
+  }
+
+  @include reduced-motion {
+    &:hover {
+      transform: none;
+    }
+  }
+
   &:disabled {
     opacity: 0.45;
     pointer-events: none;
@@ -231,12 +263,128 @@ label {
   opacity: 0;
 }
 
-@include reduced-motion {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+// Transición direccional: avanza desde la derecha, retrocede desde la izquierda
+// (meses del calendario, pasos de la reserva). Con movimiento reducido, solo fundido.
+.slide-next-enter-active,
+.slide-next-leave-active,
+.slide-prev-enter-active,
+.slide-prev-leave-active {
+  transition: opacity 0.22s ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.22s ease,
+      translate 0.32s $ease;
   }
+}
+
+.slide-next-enter-from,
+.slide-prev-leave-to,
+.slide-next-leave-to,
+.slide-prev-enter-from {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slide-next-enter-from,
+  .slide-prev-leave-to {
+    translate: 28px 0;
+  }
+
+  .slide-next-leave-to,
+  .slide-prev-enter-from {
+    translate: -28px 0;
+  }
+}
+
+// Con movimiento reducido el page fade queda (es solo opacidad), pero más corto.
+@include reduced-motion {
+  .page-enter-active,
+  .page-leave-active,
+  .rise-enter-active,
+  .rise-leave-active {
+    transition-duration: 0.15s;
+  }
+
+  .rise-enter-from,
+  .rise-leave-to {
+    transform: none;
+  }
+}
+
+// Aparición al hacer scroll (directiva v-reveal). Sin JS nunca se oculta nada:
+// el atributo lo pone la directiva al montar.
+[data-reveal] {
+  opacity: 0;
+  transition: opacity 1s ease;
+  transition-delay: calc(var(--reveal-i, 0) * 110ms);
+
+  @media (prefers-reduced-motion: no-preference) {
+    translate: 0 28px;
+    transition:
+      opacity 1s ease,
+      translate 1.2s $ease;
+    transition-delay: calc(var(--reveal-i, 0) * 110ms);
+  }
+
+  &.is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+// Imágenes: se descubren desde abajo con un leve zoom que se asienta.
+[data-reveal='img'] {
+  opacity: 1;
+  translate: 0 0;
+  overflow: hidden;
+
+  @media (prefers-reduced-motion: no-preference) {
+    clip-path: inset(14% 0 0 0);
+    transition: clip-path 1.4s $ease;
+
+    img {
+      scale: 1.12;
+      transition: scale 1.8s $ease;
+    }
+
+    &.is-visible {
+      clip-path: inset(0 0 0 0);
+
+      img {
+        scale: 1;
+      }
+    }
+  }
+}
+
+// Base de todos los <dialog> propios: sin estilos del navegador y con el
+// scroll contenido para que no arrastre la página de atrás.
+dialog {
+  margin: 0;
+  padding: 0;
+  border: none;
+  max-width: none;
+  max-height: none;
+  color: inherit;
+  background: transparent;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+// La página no salta cuando un modal quita la barra de scroll.
+html {
+  scrollbar-gutter: stable;
+}
+
+// Al saltar a una sección desde el menú, que el header no tape el título.
+section[id] {
+  scroll-margin-top: 1.5rem;
 }
