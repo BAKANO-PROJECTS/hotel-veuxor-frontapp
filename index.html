@@ -2,28 +2,57 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <title>Veuxor Executive Hotel</title>
-    <meta name="description" content="Veuxor Executive Hotel" />
-    <meta name="theme-color" content="#b8925a" />
+    <title>Veuxor Executive Hotel · Hotel ejecutivo en Machala</title>
+    <meta
+      name="description"
+      content="Hotel ejecutivo en el centro de Machala, El Oro. Habitaciones, restaurante abierto al público, business center, coworking, salones de eventos, piscina y gimnasio. Recepción 24 horas."
+    />
+    <meta name="theme-color" content="#0e0d0c" />
+    <link rel="canonical" href="https://hotelveuxor.com.ec/" />
 
     <!-- Open Graph / social (WhatsApp es el canal principal de compartir) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_EC" />
     <meta property="og:site_name" content="Veuxor Executive Hotel" />
-    <meta property="og:title" content="Veuxor Executive Hotel" />
-    <meta property="og:description" content="Veuxor Executive Hotel" />
+    <meta property="og:title" content="Veuxor Executive Hotel · Machala" />
+    <meta
+      property="og:description"
+      content="Hotel ejecutivo en el centro de Machala. Recepción 24 horas, restaurante, business center y coworking."
+    />
     <meta property="og:url" content="https://hotelveuxor.com.ec" />
-    <meta property="og:image" content="https://hotelveuxor.com.ec/og.png" />
+    <meta property="og:image" content="https://hotelveuxor.com.ec/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- El hero es la imagen LCP: se pide antes que el JS -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      imagesrcset="/img/hero-m-800.webp 533w, /img/hero-m-1600.webp 1067w"
+      imagesizes="100vw"
+      media="(max-width: 767px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      imagesrcset="/img/hero-800.webp 800w, /img/hero-1600.webp 1600w"
+      imagesizes="100vw"
+      media="(min-width: 768px)"
+      fetchpriority="high"
+    />
 
     <!-- Fuentes: siempre con <link>, nunca @import dentro del SCSS inyectado -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Montserrat:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -32,6 +61,35 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Hotel",
+        "name": "Veuxor Executive Hotel",
+        "url": "https://hotelveuxor.com.ec",
+        "image": "https://hotelveuxor.com.ec/og.jpg",
+        "telephone": "+593 7 293 2423",
+        "email": "reservas@hotelveuxor.com.ec",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Juan Montalvo y Bolívar, esquina",
+          "addressLocality": "Machala",
+          "addressRegion": "El Oro",
+          "addressCountry": "EC"
+        },
+        "geo": { "@type": "GeoCoordinates", "latitude": -3.2603772, "longitude": -79.9593317 },
+        "amenityFeature": [
+          { "@type": "LocationFeatureSpecification", "name": "Recepción 24 horas", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Restaurante", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Piscina", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Gimnasio", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Baño turco", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Business center", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Parqueadero", "value": true }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
