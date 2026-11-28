@@ -49,8 +49,18 @@ En componentes: `$ink`, `$accent`, `@include from('md')`, `@include container` �
 - **Services** (`src/services/`) — `class XService extends APIBase`, `export const xService`.
   `httpBase.ts` resuelve la URL del API (env → localhost → túnel `-front`/`-back` → prod),
   pone el Bearer de `localStorage.access_token` y emite `auth:token-expired` en 401.
-- **Stores** (`src/stores/`) — Pinia options API. `user.ts` guarda la sesión y `restore()`
-  la verifica contra `/auth/me` al arrancar.
+- **Stores** (`src/stores/`) — Pinia options API. Hoy solo `toast.ts`: la web no tiene login.
+- **Reserva** — `useBooking.ts` es el estado compartido de la hoja de reserva
+  (`BookingSheet.vue`, un `<dialog>` nativo). Cualquier botón llama `abrir({ motivo, habitacion })`.
+  Hoy la solicitud sale por WhatsApp; cuando exista el backapp con PayPhone, `enviar()` pasa al API.
+- **Sin controles nativos de fecha ni select** — calendario (`BaseCalendar` + `useCalendar`),
+  contador (`BaseStepper`) y opciones (`ChoiceGroup`) son propios. La lógica de fechas vive en
+  `utils/dates.ts` y se chequea con `node scripts/check-dates.ts`.
+- **Diálogos** — `useTopLayer.ts` abre/cierra un `<dialog>` con salida animada (con fallback
+  para Safari/Firefox, que no animan la salida del top layer).
+- **Fotos** — `public/img/<nombre>-800.webp` y `-1600.webp`, pintadas con `AppImage`.
+  Restaurante y terraza son fotos reales del hotel; habitaciones, piscina, gimnasio,
+  business center, coworking y salones son Unsplash provisional hasta tener las reales.
 - **Composables** — estado de módulo (`ref` fuera de la función) para estado UI compartido.
 - **Errores del API** — siempre `{ status, message, data? }` (`ApiError`); el `message` viene
   en español desde el backend y se puede mostrar tal cual en un toast.
