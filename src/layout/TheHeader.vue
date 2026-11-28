@@ -1,115 +1,176 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { site } from '@/config/site'
-import { useUserStore } from '@/stores/user'
-import { useBodyScroll } from '@/composables/useBodyScroll'
+import { useBooking } from '@/composables/useBooking'
+import BrandMark from '@/components/brand/BrandMark.vue'
+import TheMenu from './TheMenu.vue'
 
 const route = useRoute()
-const userStore = useUserStore()
-const mobileOpen = ref(false)
+const { abrir } = useBooking()
+const menu = ref(false)
+const scrolled = ref(false)
+const hidden = ref(false)
 
-useBodyScroll(mobileOpen)
+// Sobre el hero el header es transparente; fuera de la home, sólido de entrada.
+const solid = computed(() => scrolled.value || route.name !== 'Home')
 
-// Al navegar se cierra el menú móvil.
-watch(() => route.fullPath, () => (mobileOpen.value = false))
+// Se esconde al bajar (deja la pantalla para el contenido) y vuelve al subir.
+let lastY = 0
+let ticking = false
+function onScroll() {
+  if (ticking) return
+  ticking = true
+  requestAnimationFrame(() => {
+    const y = window.scrollY
+    scrolled.value = y > 40
+    hidden.value = y > 480 && y > lastY + 4
+    if (y < lastY - 4 || y < 480) hidden.value = false
+    lastY = y
+    ticking = false
+  })
+}
+
+onMounted(() => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+onUnmounted(() => window.removeEventListener('scroll', onScroll))
 </script>
 
 <template>
-  <header class="header">
+  <header class="header" :class="{ 'is-solid': solid, 'is-hidden': hidden && !menu }">
     <div class="header__inner">
-      <RouterLink to="/" class="header__logo">{{ site.name }}</RouterLink>
+      <RouterLink to="/" class="header__logo" aria-label="Veuxor Executive Hotel, inicio">
+        <BrandMark compact />
+      </RouterLink>
 
-      <nav class="header__nav" :class="{ 'header__nav--open': mobileOpen }">
-        <RouterLink v-for="link in site.nav" :key="link.to" :to="link.to" class="header__link">
-          {{ link.label }}
-        </RouterLink>
-        <RouterLink v-if="userStore.isAuthenticated" to="/cuenta" class="header__link">
-          Mi cuenta
-        </RouterLink>
-        <RouterLink v-else to="/login" class="btn btn--primary header__cta">Ingresar</RouterLink>
-      </nav>
-
-      <button
-        class="header__burger"
-        :aria-label="mobileOpen ? 'Cerrar menú' : 'Abrir menú'"
-        :aria-expanded="mobileOpen"
-        @click="mobileOpen = !mobileOpen"
-      >
-        <i :class="mobileOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'"></i>
-      </button>
+      <div class="header__actions">
+        <button type="button" class="btn btn--light header__book" @click="abrir()">Reservar</button>
+        <button
+          type="button"
+          class="header__burger"
+          aria-haspopup="dialog"
+          :aria-expanded="menu"
+          @click="menu = true"
+        >
+          <span class="header__burger-label">Menú</span>
+          <span class="header__burger-lines" aria-hidden="true"><span></span><span></span></span>
+        </button>
+      </div>
     </div>
   </header>
+  <TheMenu v-model:open="menu" />
 </template>
 
 <style scoped lang="scss">
 .header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba($paper, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid $line;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  color: $on-night;
+  padding-top: env(safe-area-inset-top);
+  transition:
+    background-color 0.5s ease,
+    backdrop-filter 0.5s ease,
+    box-shadow 0.5s ease,
+    translate 0.5s $ease;
+
+  // Velo suave para que el logo se lea sobre cualquier foto.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -2.5rem;
+    background: linear-gradient(rgba($night, 0.55), transparent);
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+
+  &.is-solid {
+    background: rgba($night, 0.82);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 1px 0 $night-line;
+
+    &::before {
+      opacity: 0;
+    }
+  }
+
+  &.is-hidden {
+    translate: 0 -100%;
+  }
+
+  @include reduced-motion {
+    &.is-hidden {
+      translate: 0 0;
+    }
+  }
 
   &__inner {
-    @include container;
+    position: relative;
+    @include container(1320px);
     @include flex(row, center, space-between, 1rem);
-    padding-block: 0.85rem;
+    min-height: 4.75rem;
   }
 
   &__logo {
-    @include display($text-xl, 600);
-    color: $ink;
+    border-radius: $radius-sm;
   }
 
-  &__nav {
+  &__actions {
+    @include flex(row, center, flex-end, 0.5rem);
+  }
+
+  &__book {
     display: none;
+    padding: 0.7rem 1.4rem;
 
-    @include from('md') {
-      @include flex(row, center, flex-end, 1.75rem);
+    @include from('sm') {
+      display: inline-flex;
     }
-
-    &--open {
-      @include until('md') {
-        @include flex(column, stretch, flex-start, 0.5rem);
-        position: fixed;
-        inset: 0;
-        top: 61px;
-        background: $paper;
-        padding: 1.5rem 1.25rem;
-        z-index: 90;
-      }
-    }
-  }
-
-  &__link {
-    @include eyebrow;
-    color: $ink-soft;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid transparent;
-    @include transition;
-
-    &:hover,
-    &.router-link-active {
-      color: $accent-deep;
-      border-color: $accent;
-    }
-  }
-
-  &__cta {
-    padding: 0.6rem 1.3rem;
-    font-size: $text-xs;
   }
 
   &__burger {
-    font-size: 1.3rem;
-    color: $ink;
-    width: 2.4rem;
-    height: 2.4rem;
-    @include flex(row, center, center);
+    @include flex(row, center, center, 0.75rem);
+    height: 3rem;
+    padding: 0 0.4rem 0 1rem;
+    border-radius: $radius-pill;
+    font-size: $text-sm;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    &:hover .header__burger-lines span:last-child {
+      width: 100%;
+    }
+  }
+
+  &__burger-label {
+    display: none;
 
     @include from('md') {
-      display: none;
+      display: inline;
+    }
+  }
+
+  &__burger-lines {
+    position: relative;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    border: 1px solid rgba($on-night, 0.35);
+    @include flex(column, flex-end, center, 5px);
+    padding-inline: 0.6rem;
+
+    span {
+      display: block;
+      height: 1.5px;
+      width: 100%;
+      background: currentColor;
+      transition: width 0.4s $ease;
+
+      &:last-child {
+        width: 62%;
+      }
     }
   }
 }
