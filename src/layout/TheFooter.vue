@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { site, whatsappLink } from '@/config/site'
+import BrandMark from '@/components/brand/BrandMark.vue'
 
 const year = new Date().getFullYear()
 </script>
@@ -8,96 +9,100 @@ const year = new Date().getFullYear()
   <footer class="footer">
     <div class="footer__inner">
       <div class="footer__brand">
-        <span class="footer__name">{{ site.name }}</span>
-        <p class="footer__tagline">{{ site.tagline }}</p>
+        <BrandMark />
+        <p>{{ site.tagline }}. {{ site.reception }}.</p>
       </div>
 
-      <div class="footer__col">
-        <h4 class="footer__heading">Navegación</h4>
-        <RouterLink v-for="link in site.nav" :key="link.to" :to="link.to">
-          {{ link.label }}
-        </RouterLink>
-      </div>
+      <nav class="footer__col" aria-label="Secciones">
+        <h2 class="footer__heading">Hotel</h2>
+        <RouterLink v-for="link in site.nav" :key="link.to" :to="link.to">{{
+          link.label
+        }}</RouterLink>
+      </nav>
 
       <div class="footer__col">
-        <h4 class="footer__heading">Contacto</h4>
-        <a :href="`mailto:${site.email}`">
-          <i class="fa-solid fa-envelope"></i> {{ site.email }}
-        </a>
-        <a v-if="site.whatsapp" :href="whatsappLink()" target="_blank" rel="noopener">
-          <i class="fa-brands fa-whatsapp"></i> WhatsApp
-        </a>
+        <h2 class="footer__heading">Contacto</h2>
+        <a :href="site.phone.href">{{ site.phone.label }}</a>
+        <a :href="whatsappLink()" target="_blank" rel="noopener"
+          >WhatsApp {{ site.mobile.label }}</a
+        >
+        <a :href="`mailto:${site.email}`">{{ site.email }}</a>
+        <a :href="site.mapsUrl" target="_blank" rel="noopener"
+          >{{ site.address }}<br />{{ site.city }}</a
+        >
       </div>
     </div>
 
-    <div class="footer__bar">
+    <div class="footer__legal">
       <span>© {{ year }} {{ site.name }}</span>
-      <span class="footer__credit">Hecho por <a href="https://bakano.ec" target="_blank" rel="noopener">Bakano</a></span>
+      <span>Machala, Ecuador</span>
     </div>
   </footer>
 </template>
 
 <style scoped lang="scss">
 .footer {
-  background: $ink;
-  color: rgba($paper, 0.85);
-  margin-top: auto;
+  background: $night;
+  color: $on-night-soft;
+  padding-block: $space-xl 1.5rem;
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+
+  @include from('md') {
+    padding-bottom: 1.5rem;
+  }
 
   &__inner {
-    @include container;
-    @include flex-cards(220px, 2.5rem);
-    padding-block: $space-xl 2rem;
+    @include container(1320px);
+    @include flex(column, flex-start, flex-start, 2.5rem);
+
+    @include from('md') {
+      flex-direction: row;
+      justify-content: space-between;
+    }
   }
 
   &__brand {
-    flex: 2 1 260px;
-  }
+    max-width: 22rem;
+    color: $on-night;
+    @include flex(column, flex-start, flex-start, 1.25rem);
 
-  &__name {
-    @include display($text-xl, 600);
-    color: $paper;
-    display: block;
-    margin-bottom: 0.6rem;
-  }
-
-  &__tagline {
-    font-size: $text-sm;
-    color: rgba($paper, 0.65);
-    max-width: 34ch;
+    p {
+      color: $on-night-soft;
+      font-size: $text-sm;
+    }
   }
 
   &__col {
-    @include flex(column, flex-start, flex-start, 0.55rem);
+    @include flex(column, flex-start, flex-start, 0.6rem);
     font-size: $text-sm;
 
     a {
-      color: rgba($paper, 0.75);
-      @include transition(color);
+      transition: color 0.25s ease;
 
       &:hover {
-        color: $accent-soft;
+        color: $accent-light;
       }
     }
   }
 
   &__heading {
-    @include eyebrow;
-    color: $accent-soft;
+    font-family: $font-principal;
+    font-size: $text-xs;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: $accent-light;
     margin-bottom: 0.4rem;
   }
 
-  &__bar {
-    @include container;
+  &__legal {
+    @include container(1320px);
     @include flex(row, center, space-between, 1rem);
     flex-wrap: wrap;
-    padding-block: 1.2rem;
-    border-top: 1px solid rgba($paper, 0.1);
+    margin-top: $space-lg;
+    padding-top: 1.25rem;
+    border-top: 1px solid $night-line;
     font-size: $text-xs;
-    color: rgba($paper, 0.55);
-  }
-
-  &__credit a {
-    color: rgba($paper, 0.8);
   }
 }
 </style>
