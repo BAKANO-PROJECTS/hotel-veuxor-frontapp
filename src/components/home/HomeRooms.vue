@@ -26,7 +26,7 @@ const { abrir } = useBooking()
         <article class="room">
           <div class="room__media">
             <AppImage :name="room.image" :alt="room.name" sizes="(min-width: 1024px) 30vw, 82vw" />
-            <span class="room__guests"
+            <span v-if="room.guests" class="room__guests"
               ><i class="fa-solid fa-user-group"></i> Hasta {{ room.guests }}</span
             >
           </div>
