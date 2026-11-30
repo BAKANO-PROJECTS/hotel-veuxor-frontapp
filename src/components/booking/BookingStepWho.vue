@@ -37,7 +37,7 @@ const esEvento = computed(() => form.motivo === 'evento')
               <span class="room__text">
                 <strong>{{ option.name }}</strong>
                 <small>
-                  Hasta {{ option.guests }} huéspedes ·
+                  <template v-if="option.guests">Hasta {{ option.guests }} huéspedes · </template>
                   {{ option.price ? `${formatMoney(option.price)} / noche` : site.rooms.noPrice }}
                 </small>
               </span>
