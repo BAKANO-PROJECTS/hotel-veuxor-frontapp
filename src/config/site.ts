@@ -16,7 +16,8 @@ export interface Room {
   name: string
   short: string
   description: string
-  guests: number
+  // Capacidad: vacía hasta que el hotel la confirme; sin ella no se muestra "Hasta N".
+  guests?: number
   features: string[]
   image: string
   price: number | null
@@ -75,34 +76,22 @@ export const site = {
     corporate: 'Tarifas corporativas para empresas: pídelas con tu solicitud.',
     list: [
       {
-        id: 'ejecutiva',
-        name: 'Habitación Ejecutiva',
-        short: 'Ejecutiva',
+        id: 'standard',
+        name: 'Habitación Standard',
+        short: 'Standard',
         description:
-          'Cama amplia, escritorio de trabajo y silencio para descansar entre reuniones.',
-        guests: 2,
-        features: ['Escritorio de trabajo', 'Wi-Fi', 'Aire acondicionado'],
+          'Nuestras habitaciones de la Torre 1, para descansar a pasos del centro de Machala.',
+        features: ['Torre 1', 'Piscina, gimnasio y baño turco', 'Recepción 24 h'],
         image: 'hab-ejecutiva',
         price: null,
       },
       {
-        id: 'doble',
-        name: 'Habitación Doble',
-        short: 'Doble',
+        id: 'deluxe',
+        name: 'Habitación Deluxe',
+        short: 'Deluxe',
         description:
-          'Dos camas para viajar en equipo o en familia, con el mismo confort ejecutivo.',
-        guests: 3,
-        features: ['Dos camas', 'Wi-Fi', 'Aire acondicionado'],
-        image: 'hab-doble',
-        price: null,
-      },
-      {
-        id: 'suite',
-        name: 'Suite',
-        short: 'Suite',
-        description: 'Más espacio, zona de estar y la mejor vista para estadías largas.',
-        guests: 2,
-        features: ['Zona de estar', 'Wi-Fi', 'Aire acondicionado'],
+          'Nuestras habitaciones de la Torre 2, con el plus para estadías de trabajo o descanso.',
+        features: ['Torre 2', 'Piscina, gimnasio y baño turco', 'Recepción 24 h'],
         image: 'hab-suite',
         price: null,
       },
